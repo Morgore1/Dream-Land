@@ -33,6 +33,7 @@ public class TrainerController : MonoBehaviour, Interactable
     public void Interact(Transform initiator)
     {
         character.LookTowards(initiator.position);
+        SetFovRotation(character.Animator.CurrentDirection);
 
         var dialogueTrigger = GetComponent<NPCDialogueTrigger>();
 
@@ -61,6 +62,7 @@ public class TrainerController : MonoBehaviour, Interactable
         var moveVec = diff - diff.normalized;
         moveVec = new Vector2(Mathf.Round(moveVec.x), Mathf.Round(moveVec.y));
         yield return character.Move(moveVec);
+        SetFovRotation(character.Animator.CurrentDirection);
 
         // Trigger default dialogue
         GetComponent<PixelCrushers.DialogueSystem.DialogueSystemTrigger>().OnUse();
@@ -93,7 +95,8 @@ public class TrainerController : MonoBehaviour, Interactable
         else if (dir == FacingDirection.Left)
             angle = 270f;
 
-        Fov.transform.eulerAngles = new Vector3(0f, 0f, angle);
+        if (Fov != null)
+            Fov.transform.eulerAngles = new Vector3(0f, 0f, angle);
     }
 
     public string Name

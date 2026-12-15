@@ -84,6 +84,18 @@ public class CharacterAnimator : MonoBehaviour
     {
         get => defaultDirection;
     }
+
+    public FacingDirection CurrentDirection
+    {
+        get
+        {
+            if (MoveX > 0) return FacingDirection.Right;
+            if (MoveX < 0) return FacingDirection.Left;
+            if (MoveY > 0) return FacingDirection.Up;
+            if (MoveY < 0) return FacingDirection.Down;
+            return defaultDirection;
+        }
+    }
 }
 
 public enum FacingDirection { Up, Down, Left, Right }

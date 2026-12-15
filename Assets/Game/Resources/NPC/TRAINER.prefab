@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 1927917045779779382}
   - component: {fileID: 7145524171405402992}
   - component: {fileID: 8713570856931964967}
+  - component: {fileID: 7632640181280097530}
   - component: {fileID: -4259857578155915938}
   - component: {fileID: 8664763058249465540}
   m_Layer: 10
@@ -95,6 +96,29 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &7632640181280097530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1166630999506584342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 747772f2e0cbcec4bb3e71a79be743d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  movementPattern: []
+  timeBetweenPattern: 0
+  initialWanderDelayMin: 0
+  initialWanderDelayMax: 3
+  pauseBetweenMovesMin: 0.25
+  pauseBetweenMovesMax: 2
+  exclamation: {fileID: 9212660061733795902}
+  Fov: {fileID: 2602996392854937872}
+  isEncounter: 0
+  shop: {fileID: 0}
+  shopMenu: {fileID: 0}
 --- !u!50 &6642545814960408089
 Rigidbody2D:
   serializedVersion: 4

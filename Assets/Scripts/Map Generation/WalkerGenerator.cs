@@ -167,6 +167,7 @@ public class WalkerGenerator : MonoBehaviour
 
     private Grid[,] gridHandler;
     private List<WalkerObject> Walkers;
+    private readonly List<GameObject> spawnedNPCs = new List<GameObject>();
     private int TileCount = 0;
     private List<WalkerCluster> clusters;
     [SerializeField] private int NumberOfHouses = 5;
@@ -652,6 +653,7 @@ public class WalkerGenerator : MonoBehaviour
     public void ClearMap()
     {
         tunnelTeleportPoints.Clear();
+        DestroySpawnedNPCs();
 
         // Clear tiles
         floorTileMap?.ClearAllTiles();
@@ -2728,32 +2730,109 @@ public class WalkerGenerator : MonoBehaviour
 
     void SpawnNPCs()
     {
-        int npcsSpawned = 0;
-        int attempts = 0;
-        
-        if (NPCPrefabs.Count > 0)
+        if (NumberOfNPCs <= 0 || NPCPrefabs == null || NPCPrefabs.Count == 0)
+            return;
+
+        List<WeightedItem<GameObject>> validPrefabs = new List<WeightedItem<GameObject>>();
+        foreach (WeightedItem<GameObject> entry in NPCPrefabs)
         {
-            while (npcsSpawned < NumberOfNPCs && attempts < 1000)
+            if (entry != null && entry.item != null && entry.weight > 0)
+                validPrefabs.Add(entry);
+        }
+
+        if (validPrefabs.Count == 0)
+            return;
+
+        if (gridHandler == null)
+            return;
+
+        List<Vector2Int> candidateCells = new List<Vector2Int>();
+        for (int x = 1; x < MapWidth - 1; x++)
+        {
+            for (int y = 1; y < MapHeight - 1; y++)
             {
-                attempts++;
-                int x = Random.Range(1, MapWidth - 1);
-                int y = Random.Range(1, MapHeight - 1);
-
-                if (IsEmpty(x, y) && (gridHandler[x, y] != Grid.GRASS))
-                {
-                    Vector3 spawnPos = new Vector3(x + 0.5f, y + 0.7f, 0f); // Center of tile
-
-                    GameObject npcPrefab = WeightedRandom.Pick(NPCPrefabs);
-                    GameObject npc = Instantiate(npcPrefab, spawnPos, Quaternion.identity);
-
-                    // Make the NPC a child of the map root GameObject
-                    npc.transform.SetParent(mapRoot, true);
-
-                    npcsSpawned++;
-                }
+                if (IsWalkableGridCell(gridHandler[x, y]))
+                    candidateCells.Add(new Vector2Int(x, y));
             }
         }
-        
+
+        for (int i = candidateCells.Count - 1; i > 0; i--)
+        {
+            int randomIndex = Random.Range(0, i + 1);
+            Vector2Int cell = candidateCells[i];
+            candidateCells[i] = candidateCells[randomIndex];
+            candidateCells[randomIndex] = cell;
+        }
+
+        int npcsSpawned = 0;
+        foreach (Vector2Int cell in candidateCells)
+        {
+            if (npcsSpawned >= NumberOfNPCs)
+                break;
+
+            Vector3 spawnPosition = new Vector3(cell.x + 0.5f, cell.y + 0.7f, 0f);
+            if (IsSpawnPositionOccupied(spawnPosition))
+                continue;
+
+            GameObject npcPrefab = WeightedRandom.Pick(validPrefabs);
+            if (npcPrefab == null)
+                continue;
+
+            Transform npcParent = spawnedObjectsRoot != null ? spawnedObjectsRoot : mapRoot;
+            GameObject npc = Instantiate(npcPrefab, spawnPosition, Quaternion.identity);
+            if (npcParent != null)
+                npc.transform.SetParent(npcParent, true);
+            npc.transform.position = spawnPosition;
+
+            NPCController controller = npc.GetComponentInChildren<NPCController>();
+            if (controller == null)
+                controller = npc.AddComponent<NPCController>();
+            controller.SetWanderMap(this);
+            controller.CaptureStartingPosition(true);
+
+            spawnedNPCs.Add(npc);
+            npcsSpawned++;
+        }
+    }
+
+    private bool IsSpawnPositionOccupied(Vector3 position)
+    {
+        Collider2D[] overlaps = Physics2D.OverlapBoxAll(position, new Vector2(0.2f, 0.2f), 0f);
+        foreach (Collider2D collider in overlaps)
+        {
+            if (GameLayers.i != null
+                && (GameLayers.i.PlayerLayer.value & (1 << collider.gameObject.layer)) != 0)
+                return true;
+
+            if (mapRoot != null
+                && (collider.transform == mapRoot || collider.transform.IsChildOf(mapRoot)))
+                return true;
+        }
+
+        return false;
+    }
+
+    public bool IsWalkablePosition(Vector3 worldPosition)
+    {
+        if (gridHandler == null)
+            return false;
+
+        Vector3Int cell = floorTileMap != null
+            ? floorTileMap.WorldToCell(worldPosition)
+            : Vector3Int.FloorToInt(worldPosition);
+        return cell.x >= 0 && cell.x < MapWidth && cell.y >= 0 && cell.y < MapHeight
+            && IsWalkableGridCell(gridHandler[cell.x, cell.y]);
+    }
+
+    public void DestroySpawnedNPCs()
+    {
+        foreach (GameObject npc in spawnedNPCs)
+        {
+            if (npc != null)
+                Destroy(npc);
+        }
+
+        spawnedNPCs.Clear();
     }
     void SpawnObtainableItems()
     {

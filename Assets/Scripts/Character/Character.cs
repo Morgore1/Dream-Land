@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEditor.Experimental.GraphView;
 #endif
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.Windows;
 
 public class Character : MonoBehaviour
@@ -52,6 +53,32 @@ public class Character : MonoBehaviour
     {
         int blockingLayers = GameLayers.i.SolidLayer | GameLayers.i.InteractableLayer | GameLayers.i.PlayerLayer;
         return Physics2D.OverlapBox(targetPos, new Vector2(0.2f, 0.2f), 0f, blockingLayers) == null;
+    }
+
+    public bool CanNPCMoveTo(Vector3 targetPos)
+    {
+        LayerMask blockingLayers = GameLayers.i != null
+            ? GameLayers.i.SolidLayer | GameLayers.i.InteractableLayer | GameLayers.i.PlayerLayer
+            : 0;
+        Collider2D[] overlaps = Physics2D.OverlapBoxAll(targetPos, new Vector2(0.2f, 0.2f), 0f);
+
+        foreach (Collider2D collider in overlaps)
+        {
+            if (collider.transform == transform || collider.transform.IsChildOf(transform))
+                continue;
+
+            bool isGrassLayer = GameLayers.i != null
+                && (GameLayers.i.GrassLayer.value & (1 << collider.gameObject.layer)) != 0;
+            if (isGrassLayer)
+                continue;
+
+            bool isBlockingLayer = (blockingLayers.value & (1 << collider.gameObject.layer)) != 0;
+            bool belongsToTilemap = collider.GetComponentInParent<TilemapCollider2D>() != null;
+            if (isBlockingLayer || belongsToTilemap || !collider.isTrigger)
+                return false;
+        }
+
+        return true;
     }
 
     private bool IsWalkable(Vector3 targetPos)

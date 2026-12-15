@@ -93,9 +93,19 @@ public class MapManager : MonoBehaviour
 
     private void ApplyMapVisibility(bool showProcedural)
     {
+        if (!showProcedural && previousMapType == MapType.Procedural)
+            walkerGenerator?.DestroySpawnedNPCs();
+
         if (mainMapRoot != null) mainMapRoot.SetActive(!showProcedural);
         if (proceduralMapRoot != null) proceduralMapRoot.SetActive(showProcedural);
         if (interiorMapRoot != null) interiorMapRoot.SetActive(false);
+
+        if (showProcedural && proceduralMapRoot != null)
+        {
+            NPCController[] proceduralNPCs = proceduralMapRoot.GetComponentsInChildren<NPCController>(true);
+            foreach (NPCController npc in proceduralNPCs)
+                npc.SetWanderMap(walkerGenerator);
+        }
 
         ResetAllNPCs(showProcedural ? proceduralMapRoot : mainMapRoot);
 
@@ -143,6 +153,9 @@ public class MapManager : MonoBehaviour
 
     public void ShowInteriorMap(bool show, AudioClip interiorMusic)
     {
+        if (show && previousMapType == MapType.Procedural)
+            walkerGenerator?.DestroySpawnedNPCs();
+
         if (interiorMapRoot != null) interiorMapRoot.SetActive(show);
 
         isShowingInterior = show;
