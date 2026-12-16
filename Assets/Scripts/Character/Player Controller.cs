@@ -8,6 +8,9 @@ using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
 {
+    private static readonly HashSet<int> menuMovementBlockers = new HashSet<int>();
+    private static PlayerController instance;
+
     public MapManager mapManager;
     public WalkerGenerator walkerGenerator;
 
@@ -25,16 +28,66 @@ public class PlayerController : MonoBehaviour
     public event Action<Collider2D> OnEnterNPCsView;
 
     private Character character;
+    private Coroutine movementCoroutine;
 
     public Vector2Int lastMoveDir = Vector2Int.down;
     private void Awake()
     {
         character = GetComponent<Character>();
+        instance = this;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetMenuMovementBlockers()
+    {
+        menuMovementBlockers.Clear();
+        instance = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+            instance = null;
+    }
+
+    public static void SetMenuMovementBlocked(UnityEngine.Object owner, bool blocked)
+    {
+        if (owner == null)
+            return;
+
+        if (blocked)
+            menuMovementBlockers.Add(owner.GetInstanceID());
+        else
+            menuMovementBlockers.Remove(owner.GetInstanceID());
+
+        if (blocked && instance != null)
+            instance.StopPlayerMovement();
+    }
+
+    private bool IsMovementBlocked()
+    {
+        return !canMove || menuMovementBlockers.Count > 0 || PauseMenu.GameIsPaused
+            || PixelCrushers.DialogueSystem.DialogueManager.IsConversationActive;
+    }
+
+    private void StopPlayerMovement()
+    {
+        if (movementCoroutine != null)
+        {
+            StopCoroutine(movementCoroutine);
+            movementCoroutine = null;
+        }
+
+        character?.StopMovement();
     }
 
     public void HandleUpdate()
     {
-        if (!canMove) return;
+        if (IsMovementBlocked())
+        {
+            StopPlayerMovement();
+            return;
+        }
 
         if (!character.IsMoving)
         {
@@ -51,7 +104,7 @@ public class PlayerController : MonoBehaviour
                     Mathf.RoundToInt(input.y)
                 );
 
-                StartCoroutine(character.Move(input, CheckFor));
+                movementCoroutine = StartCoroutine(MovePlayer(input));
             }
         }
 
@@ -61,9 +114,15 @@ public class PlayerController : MonoBehaviour
             Interact();
     }
 
+    private IEnumerator MovePlayer(Vector2 direction)
+    {
+        yield return character.Move(direction, CheckFor);
+        movementCoroutine = null;
+    }
+
     void Interact()
     {
-        if (!canMove) return; 
+        if (IsMovementBlocked()) return;
 
         var facingDir = new Vector3(character.Animator.MoveX, character.Animator.MoveY);
         var interactPos = transform.position + facingDir;
@@ -77,7 +136,7 @@ public class PlayerController : MonoBehaviour
 
     private void CheckFor()
     {
-        if (!canMove) return; // Extra safeguard
+        if (IsMovementBlocked()) return; // Extra safeguard
 
         CheckForEncounter();
         CheckForTeleport();

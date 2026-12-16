@@ -447,7 +447,10 @@ public class BattleSystem : MonoBehaviour
             {
                 var nextMonster = playerParty.GetHealthyMonster();
                 if (nextMonster != null)
+                {
+                    prevState = null;
                     OpenPartyScreen();
+                }
                 else
                     BattleOver(false);
             }
@@ -727,7 +730,14 @@ public class BattleSystem : MonoBehaviour
         // Cancel switching
         if (Input.GetKeyDown(KeyCode.X))
         {
+            if (playerUnit.Monster == null || playerUnit.Monster.HP <= 0)
+            {
+                partyScreen.SetMessageText("Choose a healthy monster to continue.");
+                return;
+            }
+
             partyScreen.gameObject.SetActive(false);
+            prevState = null;
             ActionSelection();
         }
     }

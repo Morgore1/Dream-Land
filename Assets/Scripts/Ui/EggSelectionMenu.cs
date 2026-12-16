@@ -73,6 +73,7 @@ public class EggSelectionMenu : MonoBehaviour
     private void OnDisable()
     {
         RewardPointsProfile.UnlockOwnershipChanged -= OnUnlockOwnershipChanged;
+        PlayerController.SetMenuMovementBlocked(this, false);
     }
 
     private void SetupEggButtons()
@@ -96,6 +97,8 @@ public class EggSelectionMenu : MonoBehaviour
 
     public void OpenSelection()
     {
+        PlayerController.SetMenuMovementBlocked(this, true);
+
         if (canvasRoot != null && !canvasRoot.activeSelf)
             canvasRoot.SetActive(true);
 
@@ -134,6 +137,8 @@ public class EggSelectionMenu : MonoBehaviour
 
         if (resultPanel != null)
             resultPanel.SetActive(false);
+
+        PlayerController.SetMenuMovementBlocked(this, false);
     }
 
     private void HatchEgg(EggOption egg)

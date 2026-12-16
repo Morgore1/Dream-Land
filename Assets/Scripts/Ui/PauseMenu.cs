@@ -13,7 +13,9 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] PartyScreenOOB partyScreenOOB;
     public GameObject PartyScreenUI;
     [SerializeField] private GameObject inventoryCanvas; // your canvas
+    [SerializeField] private GameObject optionsCanvas;
     [SerializeField] private InventoryUI inventoryUI;    // assign the panel with InventoryUI script
+    [SerializeField] private PauseMenuAudioOptions audioOptionsMenu;
 
     [Header("Colors")]
     public Color normalColor = Color.white;
@@ -25,12 +27,23 @@ public class PauseMenu : MonoBehaviour
     private MonsterParty playerParty;
     private int currentMember;
     private bool inPartyScreen = false;
+    private bool inOptionsMenu;
 
     private HealingItem pendingHealingItem;   // The healing item waiting to be used
     private Inventory currentInventory;       // The inventory it came from
+
+    private void Awake()
+    {
+        if (optionsCanvas != null)
+            optionsCanvas.SetActive(false);
+    }
+
     // -------- Initialization --------
     void Start()
     {
+        if (audioOptionsMenu == null)
+            audioOptionsMenu = GetComponent<PauseMenuAudioOptions>();
+
         texts = new TextMeshProUGUI[buttons.Length];
         for (int i = 0; i < buttons.Length; i++)
             texts[i] = buttons[i].GetComponentInChildren<TextMeshProUGUI>();
@@ -46,6 +59,13 @@ public class PauseMenu : MonoBehaviour
     // -------- Update Loop --------
     void Update()
     {
+        if (inOptionsMenu)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                CloseOptionsMenu();
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (inPartyScreen)
@@ -150,6 +170,13 @@ public class PauseMenu : MonoBehaviour
 
     void DoSelectedAction()
     {
+        if (selectedIndex >= 0 && selectedIndex < buttons.Length
+            && audioOptionsMenu != null && audioOptionsMenu.IsOptionsButton(buttons[selectedIndex]))
+        {
+            OpenOptionsMenu();
+            return;
+        }
+
         switch (selectedIndex)
         {
             case 0: OpenInventory(); break;
@@ -158,6 +185,23 @@ public class PauseMenu : MonoBehaviour
             case 3: RestartToEggSelection(); break;
             case 4: QuitGame(); break;
         }
+    }
+
+    public void OpenOptionsMenu()
+    {
+        pauseMenuUI.SetActive(false);
+        optionsCanvas.SetActive(true);
+        GameIsPaused = true;
+        inOptionsMenu = true;
+    }
+
+    public void CloseOptionsMenu()
+    {
+        if (optionsCanvas != null)
+            optionsCanvas.SetActive(false);
+        pauseMenuUI.SetActive(true);
+        GameIsPaused = true;
+        inOptionsMenu = false;
     }
 
     // -------- Party Navigation --------

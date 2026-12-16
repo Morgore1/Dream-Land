@@ -49,6 +49,13 @@ public class Character : MonoBehaviour
         animator.IsMoving = IsMoving;
     }
 
+    public void StopMovement()
+    {
+        IsMoving = false;
+        if (animator != null)
+            animator.IsMoving = false;
+    }
+
     private bool IsPathClear(Vector3 targetPos)
     {
         int blockingLayers = GameLayers.i.SolidLayer | GameLayers.i.InteractableLayer | GameLayers.i.PlayerLayer;

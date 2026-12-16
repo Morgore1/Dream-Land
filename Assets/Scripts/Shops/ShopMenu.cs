@@ -35,10 +35,16 @@ public class ShopMenu : MonoBehaviour
 
     private void OnDestroy()
     {
+        PlayerController.SetMenuMovementBlocked(this, false);
         if (purchaseButton != null)
             purchaseButton.onClick.RemoveListener(ConfirmPurchase);
         if (cancelButton != null)
             cancelButton.onClick.RemoveListener(CancelPurchase);
+    }
+
+    private void OnDisable()
+    {
+        PlayerController.SetMenuMovementBlocked(this, false);
     }
 
     public void Open(ShopDefinition shop)
@@ -83,6 +89,7 @@ public class ShopMenu : MonoBehaviour
 
         RefreshBalance();
         panel.SetActive(true);
+        PlayerController.SetMenuMovementBlocked(this, true);
     }
 
     public void ShowConfirmation(ShopOffer offer)
@@ -149,6 +156,7 @@ public class ShopMenu : MonoBehaviour
         CancelPurchase();
         if (panel != null)
             panel.SetActive(false);
+        PlayerController.SetMenuMovementBlocked(this, false);
     }
 
     void RefreshOfferRows()

@@ -32,6 +32,16 @@ public class InventoryUI : MonoBehaviour
         RefreshUI();
     }
 
+    private void OnEnable()
+    {
+        PlayerController.SetMenuMovementBlocked(this, true);
+    }
+
+    private void OnDisable()
+    {
+        PlayerController.SetMenuMovementBlocked(this, false);
+    }
+
     public void CloseInventory()
     {
         onUseOption = false;
