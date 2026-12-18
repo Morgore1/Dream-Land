@@ -12,6 +12,7 @@ public class PartyScreenOOB : MonoBehaviour
     [SerializeField] GameObject detailsPanel;
     [SerializeField] Image monsterSprite;
     [SerializeField] TMP_Text monsterNameText;
+    [SerializeField] TMP_Text generatedNameText;
     [SerializeField] TMP_Text statsText;
     [SerializeField] TMP_Text stageText;
     [SerializeField] TMP_Text evolutionProgressText;
@@ -151,6 +152,8 @@ public class PartyScreenOOB : MonoBehaviour
 
         if (monsterNameText != null)
             monsterNameText.text = monsterBase.Name;
+        if (generatedNameText != null)
+            generatedNameText.text = monster.GeneratedName;
 
         if (statsText != null)
         {

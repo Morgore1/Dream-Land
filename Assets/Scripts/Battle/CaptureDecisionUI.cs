@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class CaptureDecisionUI : MonoBehaviour
 {
     [SerializeField] TMP_Text monsterNameText;
+    [SerializeField] TMP_Text generatedNameText;
     [SerializeField] TMP_Text descriptionText;
     [SerializeField] Button addButton;
     [SerializeField] TMP_Text addButtonLabel;
@@ -42,6 +43,8 @@ public class CaptureDecisionUI : MonoBehaviour
     {
         if (monsterNameText != null)
             monsterNameText.text = monster.Base.Name;
+        if (generatedNameText != null)
+            generatedNameText.text = monster.GeneratedName;
 
         if (descriptionText != null)
             descriptionText.text = $"What should you do with {monster.Base.Name}?";

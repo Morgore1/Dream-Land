@@ -24,6 +24,20 @@ MonoBehaviour:
   minClusterHeight: 8
   maxClusterHeight: 20
   clusterFillPercent: 0.25
+  townLayoutChance: 0.4
+  compactClusterFillMultiplier: 0.55
+  townRadius: 26
+  townHouseMultiplier: 2
+  extraRouteCount: 2
+  compactRouteFloorWidth: 3
+  townRouteFloorWidth: 9
+  routeEdgeVariation: 2
+  wildernessChance: 0.2
+  wildernessTreeMultiplier: 2
+  wildernessGrassPatchCountMultiplier: 2
+  wildernessGrassPatchSizeMultiplier: 1.5
+  wildernessClusterCountMultiplier: 1.5
+  wildernessClusterSizeMultiplier: 0.75
   isShoreline: 0
   hasRiver: 0
   HousePrefabs:
@@ -37,19 +51,19 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 8309e21ae922b2e47a78421601e80cec, type: 2}
     weight: 10
   - item: {fileID: 11400000, guid: 6104bf75e1e016544bfe845852493183, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: fcf3236a9df979f4c837d8639eae25a6, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: 6ed54af713b4363458b3d7a5e89eb115, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: 004d979143ad3e6418542c18f61dd217, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: 7852c0a7f7f097a4691ca50148625c94, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: 3cb19d0e6caf77c4f9a736bd5e13da3b, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: 3618215620907b24eb2ea9ce9a5e1eda, type: 2}
-    weight: 2
+    weight: 1
   - item: {fileID: 11400000, guid: f93b52f7802eadd4b83cbf5c56ac117e, type: 2}
     weight: 1
   - item: {fileID: 11400000, guid: 8b6a3a90cc51150489fcb323158ae711, type: 2}
@@ -188,6 +202,7 @@ MonoBehaviour:
       _base: {fileID: 11400000, guid: 3dab1551be146e448b655e06b3587e5e, type: 2}
       unlockedMoveSlots: 0
       movesInitialized: 0
+      generatedName: 
       evolutionProgress: 0
       moves: []
     weight: 1

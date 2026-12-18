@@ -10,11 +10,40 @@ public class Monster
     [SerializeField] MonsterBase _base;
     [SerializeField] int unlockedMoveSlots;
     [SerializeField] bool movesInitialized;
+    [SerializeField] private string generatedName;
+
+    private static readonly string[] FirstNames =
+    {
+        "Ronald", "Jeremy", "Ron", "Oswald", "Bartholomew", "Reginald", "Cornelius", "Gary", "Barry", "Terry",
+        "Darryl", "Lionel", "Nigel", "Rupert", "Percival", "Rodney", "Marvin", "Milford", "Buster", "Chester",
+        "Lester", "Mortimer", "Wilbur", "Sheldon", "Gilbert", "Stanley", "Hubert", "Cedric", "Frank", "Earl",
+        "Bob", "Kevin", "Greg", "Dennis", "Todd", "Clive", "Mervin", "Wendell", "Archibald", "Cecil",
+        "Boris", "Murray", "Vernon", "Eugene", "Lloyd", "Gordon", "Keith", "Dwayne", "Melvin", "Floyd",
+        "Pickles", "Waffles", "Noodle", "Beans", "Pudding", "Crouton", "Meatball", "Turnip", "Tater", "Biscuit"
+    };
+
+    private static readonly string[] LastNames =
+    {
+        "Wobblebottom", "McDoodle", "Noodleman", "Puddleton", "Crumbsnatcher", "Waffleton", "Picklebean", "Bumblefoot",
+        "Grumblepants", "Pancake", "Fiddlefaddle", "Soggyboots", "Muffintop", "Dingleberry", "Noodleworth", "Gumdrop",
+        "Toadstool", "Pumpernickel", "Underbiscuit", "Wigglesworth", "Snickerdoodle", "Bloop", "Fizzlepop", "Tumbleweed",
+        "Cheeseman", "Taterbash", "Spooner", "Flapjack", "Crankshaft", "Hiccup", "Pigeon", "Bumbershoot", "Bananapants",
+        "Meatloaf", "Sassafras", "Muddlewick", "Puddingcup", "Oatmeal", "Doodlebug", "Noodleknob", "Cabbagepatch"
+    };
+
+    private static readonly string[] NameModifiers =
+    {
+        "King", "Colonel", "Pawn", "Jester", "Captain", "Professor", "Baron", "Duchess", "Sir", "Count",
+        "Doctor", "General", "Admiral", "Mayor", "Supreme", "Tiny", "Grand", "Chief", "Deputy", "The Magnificent",
+        "Lord", "Madam", "Commodore", "Squire", "Archduke", "Assistant Regional"
+    };
 
     public Monster(MonsterBase mBase)
         : this(mBase, true)
     {
     }
+
+    public string GeneratedName => generatedName;
 
     public Monster(MonsterBase mBase, bool initializeMoves)
     {
@@ -96,6 +125,8 @@ public class Monster
         if (Base == null)
             return;
 
+        EnsureGeneratedName();
+
         bool wasInitialized = movesInitialized;
         float hpRatio = MaxHp > 0 ? (float)HP / MaxHp : 1f;
 
@@ -150,6 +181,9 @@ public class Monster
         if (source == null || Base == null || source.Moves == null)
             return;
 
+        source.EnsureGeneratedName();
+        generatedName = source.generatedName;
+
         int expectedSlots = Mathf.Min(4, source.unlockedMoveSlots + 1);
         if (Base.InitialUnlockedMoveSlots != expectedSlots)
         {
@@ -171,6 +205,23 @@ public class Monster
             AddRandomMoveForSlot(source.unlockedMoveSlots);
 
         movesInitialized = true;
+    }
+
+    private void EnsureGeneratedName()
+    {
+        if (!string.IsNullOrWhiteSpace(generatedName))
+            return;
+
+        List<string> nameParts = new List<string>(3);
+        if (UnityEngine.Random.value < 0.05f)
+            nameParts.Add(NameModifiers[UnityEngine.Random.Range(0, NameModifiers.Length)]);
+
+        nameParts.Add(FirstNames[UnityEngine.Random.Range(0, FirstNames.Length)]);
+
+        if (UnityEngine.Random.value < 0.2f)
+            nameParts.Add(LastNames[UnityEngine.Random.Range(0, LastNames.Length)]);
+
+        generatedName = string.Join(" ", nameParts);
     }
 
     void CalculateStats()

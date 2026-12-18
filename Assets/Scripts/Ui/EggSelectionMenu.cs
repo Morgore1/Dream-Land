@@ -31,6 +31,7 @@ public class EggSelectionMenu : MonoBehaviour
 
     [Header("Result UI")]
     [SerializeField] private TextMeshProUGUI resultText;
+    [SerializeField] private TMP_Text resultGeneratedNameText;
     [SerializeField] private Image resultMonsterSprite;
     [SerializeField] private Button continueButton;
 
@@ -178,6 +179,8 @@ public class EggSelectionMenu : MonoBehaviour
             Debug.LogWarning("Player party is full; monster could not be added.");
             if (resultText != null)
                 resultText.text = "Your party is full!";
+            if (resultGeneratedNameText != null)
+                resultGeneratedNameText.text = string.Empty;
             if (resultPanel != null)
                 resultPanel.SetActive(true);
             return;
@@ -201,6 +204,8 @@ public class EggSelectionMenu : MonoBehaviour
 
         if (resultMonsterSprite != null)
             resultMonsterSprite.sprite = selectedMonsterBase.FrontSprite;
+        if (resultGeneratedNameText != null)
+            resultGeneratedNameText.text = hatchling.GeneratedName;
     }
 
     private void RefreshEggOptions()
